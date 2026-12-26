@@ -504,8 +504,14 @@ type Profile = {
   email: string;
   matricNo: string; 
   society: string; 
+  phone: string;
 };
-type Booking = Pick<Draft, "id" | "date" | "event" > & { venue: number };
+type Booking = Pick<Draft, "id" | "date" | "event" > & { venue: number; stage: number };
+type ToastNotification = {
+  id: string;
+  message: string;
+  type: "info" | "success";
+}
 const bookingStages = [
   "Sent Booking",
   "Pending Review",
@@ -514,7 +520,37 @@ const bookingStages = [
 ] as const;
 const input =
   "min-h-11 w-full min-w-0 rounded-lg border border-line bg-sand px-3 text-sm font-normal text-ink";
-
+function NotificationToast({ 
+  notifications, 
+  onDismiss, 
+}: { notifications: ToastNotification[]; 
+  onDismiss: (id: string) => void; 
+}) {
+  if (!notifications.length) return null;
+  return (
+    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full px-4"> 
+      {notifications.map((n) => (
+        <div
+          key={n.id} 
+          className={`flex items-start justify-between gap-3 p-4 rounded-xl border shadow-xl transition-all duration-300 animate-in fade-in slide-in-from-top-3 ${ n.type === "success" ? "bg-[#192d23] border-[#00a74f] text-white" : "bg-[#2b2538] border-[#b39dd0] text-white" 
+          }`}
+        >
+          <div className="flex items-start gap-2.5">
+            <span className="text-base">{n.type === "success" ? "🎉" : "📋"}</span>
+            <p className="text-sm font-medium leading-snug">{n.message}</p>
+          </div>
+          <button
+            type="button" 
+            onClick={() => onDismiss(n.id)} 
+            className="text-xs text-white/60 hover:text-white font-bold p-1"
+          >
+            x
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
 function SignUp({
   onCreate,
   onBack,
@@ -555,6 +591,7 @@ function SignUp({
               matricNo: String(data.get("matricNo")).trim(),
               society: String(data.get("society")).trim(),
               email: String(data.get("email")).trim(),
+              phone: String(data.get("phone")).trim(),
             });
           }}
         >
@@ -592,18 +629,33 @@ function SignUp({
               />
             </label>
           </div>
-          <label className="grid gap-1.5 text-sm font-semibold">
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="e.g. ahsan@example.com"
-              required
-              maxLength={150}
-              className={input}
-            />
-          </label>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-sm font-semibold">
+              Phone number
+              <input
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder="e.g. +60 12 345 6789"
+                required
+                maxLength={20}
+                className={input}
+              />
+            </label>            
+            <label className="grid gap-1.5 text-sm font-semibold">
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="e.g. ahsan@example.com"
+                required
+                maxLength={150}
+                className={input}
+              />
+            </label>
+          </div>
           <button type="submit" className={primary}>
             Create temporary profile
             <Icon name="forward" />
@@ -674,6 +726,41 @@ function BookingStatus({
                   aria-label="Booking progress"
                   className="mt-5 grid grid-cols-4 gap-y-3 text-center text-sm"
                 >
+                  {bookingStages.map((label, index) => {
+                    const isCompleted = index <= (booking.stage ?? 0); 
+                    const isCurrent = index === (booking.stage ?? 0);
+
+                    return (
+                      <li
+                        key={label} aria-current={isCurrent ? "step" : undefined} 
+                        className={`relative grid justify-items-center gap-2 px-0.5 leading-tight ${ 
+                          isCurrent ? "font-semibold text-plum" 
+                          : isCompleted 
+                          ? "font-medium text-ink" 
+                          : "text-muted" }`}
+                      >
+                        {index < bookingStages.length - 1 && (
+                          <span 
+                            aria-hidden="true" 
+                            className={`absolute left-1/2 top-3 h-px w-full transition-colors duration-500 ${ 
+                              index < (booking.stage ?? 0) ? "bg-plum" : "bg-line" 
+                          }`}
+                          />
+                        )}
+                        <span
+                          aria-hidden="true" 
+                          className={`z-10 grid size-6 place-items-center rounded-full border transition-all duration-300 ${ 
+                            isCompleted 
+                            ? "border-plum bg-plum text-white scale-105" 
+                            : "border-[#9e93a7] bg-paper text-muted" 
+                          }`}
+                          > 
+                          {isCompleted ? "✓" : index + 1}
+                          </span>
+                          <span>{label}</span>
+                      </li>
+                    )
+                  })}
                   {bookingStages.map((label, index) => (
                     <li
                       key={label}
@@ -737,6 +824,7 @@ export default function App() {
   const [step, setStep] = useState<Step | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [holds, setHolds] = useState<Entry[]>([]);
+  const [notifications, setNotifications] = useState<ToastNotification[]>([]);
   const [profile, setProfile] = useState<Profile | null>(() => getProfileCookie());
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [signup, setSignup] = useState(false);
@@ -770,6 +858,36 @@ export default function App() {
   useEffect(() => {
     if (active) heading.current?.focus();
   }, [active, step]);
+
+  function addToast(message: string, type: "info" | "success" = "info") {
+    const id = crypto.randomUUID(); 
+    setNotifications((prev) => [...prev, { id, message, type }]); 
+    // Auto dismiss toast after 4 seconds 
+    setTimeout(() => { 
+      setNotifications((prev) => prev.filter((n) => n.id !== id)); }, 
+      4000);
+  }
+  useEffect(() => {
+    if (!bookings.length) return; 
+    const timers: NodeJS.Timeout[] = []; 
+    bookings.forEach((booking) => {
+      if (booking.stage === 0) { 
+        const t1 = setTimeout(() => { 
+          setBookings((prev) => 
+            prev.map((b) => (b.id === booking.id ? { ...b, stage: 1 } : b)) 
+        ); 
+        addToast(`Status update: "${booking.event}" is now Pending Review!`, "info"); }, 3000); timers.push(t1); 
+      }
+      if (booking.stage === 1) { 
+        const t2 = setTimeout(() => { 
+          setBookings((prev) => prev.map((b) => (b.id === booking.id ? { ...b, stage: 2 } : b)) ); 
+          addToast(`Great news! Your booking for "${booking.event}" has been Approved!`, "success"); }, 4000); 
+          timers.push(t2); 
+      }
+    });
+
+    return () => timers.forEach((t) => clearTimeout(t));
+  }, [bookings]);
 
   function start(initialStep: Step, date: string, index: number | null = null) {
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -850,6 +968,7 @@ export default function App() {
       venue: draft.venue,
       event: draft.event.trim(),
       guests: venue.capacity,
+      stage: 0,
     };
     setBookings((current) => [booking, ...current.filter((item) => item.id !== booking.id)]);
     setMonth(asDate(booking.date));
@@ -860,8 +979,12 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-sand text-ink">
+      <NotificationToast
+        notifications={notifications} 
+        onDismiss={(id) => setNotifications((prev) => prev.filter((n) => n.id !== id))} 
+      />
       <header
-        className={`grid grid-cols-2 items-center border-b border-white/15 bg-ink py-[9px] text-[#faf7f2] ${gutter}`}
+        className={`flex items-center justify-between border-b border-white/15 bg-ink py-[9px] text-[#faf7f2] ${gutter}`}
       >
         <div className="flex min-h-11 w-fit items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-[9px] bg-[#e0d4ff]">
@@ -874,7 +997,7 @@ export default function App() {
         
         {profile ? (
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm font-medium text-[#c7bed1] sm:inline">
+            <span className="text-sm font-medium text-[#c7bed1]">
               {profile.name} ({profile.society})
             </span>
             <button
