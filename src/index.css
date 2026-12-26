@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Inter:Regular';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Medium';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Semi Bold';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter:Bold';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display:Medium';
+  src: url('https://static.figma.com/font/PlayfairDisplay_wght__1') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Inter:Regular', Arial, sans-serif;
+  --font-display: 'Playfair Display:Medium', Georgia, serif;
+  --color-ink: #211c2d;
+  --color-plum: #46325d;
+  --color-paper: #fffdfc;
+  --color-sand: #f7f5f0;
+  --color-line: #e4dfdb;
+  --color-lilac: #ede7f6;
+  --color-muted: #625a6d;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled) { cursor: pointer; }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility font-medium {
+  font-family: 'Inter:Medium', Arial, sans-serif;
+  font-weight: 500;
+}
+@utility font-semibold {
+  font-family: 'Inter:Semi Bold', Arial, sans-serif;
+  font-weight: 600;
+}
+@utility font-bold {
+  font-family: 'Inter:Bold', Arial, sans-serif;
+  font-weight: 700;
+}
+@utility font-display {
+  font-family: 'Playfair Display:Medium', Georgia, serif;
+  font-weight: 500;
+}
