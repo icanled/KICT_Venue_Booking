@@ -867,18 +867,20 @@ export default function App() {
           <span className="grid size-9 place-items-center rounded-[9px] bg-[#e0d4ff]">
             <Icon name="brand" />
           </span>
-          <span className="text-[21px] font-bold leading-6 tracking-[-.8px]">venuebook</span>
-        </div> 
-
+          <span className="text-[21px] font-bold leading-6 tracking-[-.8px]">
+            venuebook
+          </span>
+        </div>
+        
         {profile ? (
           <div className="flex items-center gap-3">
             <span className="hidden text-sm font-medium text-[#c7bed1] sm:inline">
               {profile.name} ({profile.society})
             </span>
             <button
-              type="button" 
+              type="button"
               className={`${outline} !border-[#443c50] !bg-[#2b2538] !text-white hover:!bg-[#393147]`}
-              onClick={() => 
+              onClick={() => {
                 setProfile(null);
                 setProfileCookie(null);
               }}
@@ -888,11 +890,12 @@ export default function App() {
           </div>
         ) : (
           <button
-            id="profile-action" 
-            type="button" 
-            className={primary} 
+            id="profile-action"
+            type="button"
+            className={primary}
             onClick={() => openSignup()}
-            Sign up 
+          >
+            Sign up
           </button>
         )}
       </header>
