@@ -24,85 +24,82 @@ const icons = {
 const venues = [
   {
     name: "Male Student Lounge",
-    kind: "Garden pavilion",
     capacity: 40,
-    photo: "../public/assets/Male Student Lounge.jpeg",
-    dot: "",
+    photo: "Male Student Lounge.jpeg",
+    dot: "8aaecdb47bb759f0",
     color: "#c7b8fb",
   },
   {
-    name: "Foundry Hall",
-    kind: "Industrial hall",
-    capacity: 240,
-    photo: "ba0702182f81f5d3",
+    name: "Female Student Lounge",
+    capacity: 40,
+    photo: "Female Student Lounge.jpeg",
     dot: "8a94250fa48e3932",
     color: "#ffd38d",
   },
   {
-    name: "Juniper Studio",
-    kind: "Creative studio",
-    capacity: 60,
-    photo: "9d6c4314a1cd8cd5",
+    name: "ICT LT1",
+    capacity: 80,
+    photo: "ICT LT1.jpeg",
     dot: "e50200ee54b2ecc2",
     color: "#a9dec5",
   },
   {
-    name: "The Terrace",
-    kind: "Rooftop terrace",
-    capacity: 90,
-    photo: "c6b261dab239972b",
+    name: "ICT LT2",
+    capacity: 80,
+    photo: "ICT LT2.jpeg",
     dot: "284ac5eb9c01d771",
     color: "#f4b3c4",
   },
   {
-    name: "Neptuneeeeee Studio",
-    kind: "Creative studio",
-    capacity: 60,
-    photo: "9d6c4314a1cd8cd5",
-    dot: "e50200ee54b2ecc2",
-    color: "#a9dec5",
+    name: "Multipurpose Hall",
+    capacity: 240,
+    photo: "MPH Hall.jpeg",
+    dot: "0000000000795f6d",
+    color: "#79f56d",
   },
   {
-    name: "vkjrvnerkjvnekrn",
-    kind: "Rooftop terrace",
-    capacity: 90,
-    photo: "c6b261dab239972b",
-    dot: "284ac5eb9c01d771",
-    color: "#f4b3c4",
+    name: "Lecture Rooms",
+    capacity: 30,
+    photo: "LR.jpeg",
+    dot: "0000000000444aff",
+    color: "#444aff",
   },
 ];
 type Entry = { 
   date: string; 
   venue: number; 
-  time: string; 
   id?: string; 
   request?: boolean 
 };
-const examples: Entry[] = (
+const rawExamples =
   [
-    [2, 2, "10:00"],
-    [4, 0, "09:00"],
-    [5, 3, "16:00"],
-    [7, 1, "08:00"],
-    [9, 0, "11:00"],
-    [9, 2, "14:00"],
-    [11, 1, "17:00"],
-    [12, 3, "15:00"],
-    [14, 2, "09:00"],
-    [16, 0, "10:00"],
-    [18, 1, "12:00"],
-    [18, 3, "17:00"],
-    [19, 0, "16:00"],
-    [21, 2, "10:00"],
-    [23, 0, "12:00"],
-    [23, 1, "17:00"],
-    [26, 3, "13:00"],
-    [28, 2, "09:00"],
-    [30, 1, "18:00"],
-    [31, 0, "15:00"],
-    [31, 3, "18:00"],
+    [2026, 12, 2, 2],
+    [2026, 12, 4, 0],
+    [2026, 12, 5, 3],
+    [2026, 12, 9, 1],
+    [2026, 12, 9, 0],
+    [2027, 1, 12, 2],
+    [2027, 1, 11, 1],
+    [2027, 1, 12, 3],
+    [2027, 1, 14, 2],
+    [2027, 1, 16, 0],
+    [2027, 1, 18, 5],
+    [2027, 1, 19, 3],
+    [2027, 1, 21, 4],
+    [2027, 1, 23, 2],
+    [2027, 1, 23, 0],
+    [2027, 1, 23, 1],
+    [2027, 1, 26, 3],
+    [2027, 1, 28, 4],
+    [2027, 1, 30, 1],
+    [2027, 1, 31, 0],
+    [2027, 1, 31, 5],
   ] as const
-).map(([day, venue, time]) => ({ date: `2027-01-${String(day).padStart(2, "0")}`, venue, time }));
+
+const examples: Entry[] = rawExamples.map(([year, month, day, venue]) => ({
+  date: `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+  venue,
+}))
 
 const dateKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -133,10 +130,14 @@ function Icon({ name }: { name: keyof typeof icons }) {
 function VenuePhoto({ index, light }: { index: number; light: boolean }) {
   const [failed, setFailed] = useState(false);
   const venue = venues[index];
-  const src = 
-    venue.photo.startsWith("http") || venue.photo.includes(".") 
-    ? venue.photo
-    : `/assets/${venue.photo}.png`;
+  if (!venue?.photo) {
+    return ( 
+    <div className={`relative grid place-items-center bg-[#192d23] text-sm text-white ${light ? "h-[106px]" : "h-[121px]"}`}> 
+      <span>{venue?.name ?? "Venue"} photo unavailable</span> 
+    </div> 
+    ); 
+  }
+  const src = `/assets/${venue.photo}`;
   return (
     <div
       className={`relative grid place-items-center bg-[#443c50] text-sm text-white ${light ? "h-[106px]" : "h-[121px]"}`}
@@ -169,7 +170,7 @@ function VenueCard({
     <button
       type="button"
       onClick={onClick}
-      className={`min-w-0 items-start overflow-hidden rounded-xl border text-left ${light ? "border-line bg-sand hover:bg-lilac" : "border-[#443c50] bg-[#2b2538] hover:bg-[#393147]"}`}
+      className={`min-w-0 overflow-hidden rounded-xl border text-left ${light ? "border-line bg-sand hover:bg-lilac" : "border-[#443c50] bg-[#2b2538] hover:bg-[#393147]"}`}
     >
       <VenuePhoto index={index} light={light} />
       <div className={`flex flex-col px-[13px] py-[11px] ${light ? "gap-1" : "gap-2"}`}>
@@ -184,7 +185,6 @@ function VenueCard({
           className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[12px] ${light ? "text-muted" : "text-[#c7bed1]"}`}
         >
           <span>
-            {venue.kind}
             {light ? ` · ${venue.capacity} guests` : ""}
           </span>
           {light ? (
@@ -207,12 +207,6 @@ function VenueCollection({ onVenue }: { onVenue: (index: number) => void }) {
   
   const itemsPerPage = 4; 
   const totalPages = Math.ceil(venues.length / itemsPerPage); 
-  const totalItems = venues.length;
-
-  const startNum = String(page * itemsPerPage + 1).padStart(2, "0"); 
-  const endNum = String(Math.min((page + 1) * itemsPerPage, totalItems)).padStart(2, "0"); 
-  const totalNum = String(totalItems).padStart(2, "0"); 
-  const counterText = `${startNum}–${endNum} / ${totalNum}`;
 
   function changePage(nextPage: number) { 
     if (isAnimating || totalPages <= 1) 
@@ -222,11 +216,7 @@ function VenueCollection({ onVenue }: { onVenue: (index: number) => void }) {
     setTimeout(() => setIsAnimating(false), 300); // matches CSS duration 
   }
 
-  const carouselButton = "grid size-11 shrink-0 place-items-center rounded-lg border border-[#443c50] bg-[#2b2538] hover:bg-[#393147] disabled:opacity-40 disabled:cursor-not-allowed";
-  const visibleVenues = venues
-    .map((_, i) => i)
-    .slice(page * itemsPerPage, (page + 1) * itemsPerPage);
-  
+  const carouselButton = "grid size-11 shrink-0 place-items-center rounded-lg border border-[#443c50] bg-[#2b2538] hover:bg-[#393147] disabled:opacity-40 disabled:cursor-not-allowed";  
   return (
     <section
       id="venues"
@@ -235,7 +225,6 @@ function VenueCollection({ onVenue }: { onVenue: (index: number) => void }) {
     >
       <div className="mb-[18px] flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className={`${eyebrow} text-[#dccef6]`}>THE VENUE COLLECTION</p>
           <h2
             id="venues-heading"
             className="mt-1 font-display text-[36px] leading-tight tracking-[-.8px] sm:text-[42px]"
@@ -243,13 +232,10 @@ function VenueCollection({ onVenue }: { onVenue: (index: number) => void }) {
             Explore venues
           </h2>
           <p className="mt-1 text-[13px] text-[#c7bed1]">
-            Find the right space and see when it’s free.
+            Find the right space and see when it's free.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="mr-1 text-xs text-[#e0d4e8]" aria-live="polite">
-            {counterText}
-          </span>
           <button
             type="button"
             aria-label="Previous venues"
@@ -276,7 +262,7 @@ function VenueCollection({ onVenue }: { onVenue: (index: number) => void }) {
           {Array.from({ length: totalPages }).map((_, pIndex) => (
             <div
               key={pIndex} 
-              className="grid w-full shrink-0 grid-cols-1 gap-4 min-[410px]:grid-cols-2 lg:grid-cols-4"
+              className="grid w-full shrink-0 content-start grid-cols-1 gap-4 min-[410px]:grid-cols-2 lg:grid-cols-4"
             >
               {venues
                 .slice(pIndex * itemsPerPage, (pIndex + 1) * itemsPerPage)
@@ -347,7 +333,7 @@ function BookingCalendar({
         type="button"
         onClick={() => onDay(key)}
         aria-current={key === today ? "date" : undefined}
-        aria-label={`${formatDate(day)}${dayEntries.length ? `, ${dayEntries.map((entry) => `${venues[entry.venue].name}, ${entry.request ? "booking request" : entry.id ? "calendar hold" : entry.time}`).join("; ")}` : ""}`}
+        aria-label={`${formatDate(day)}${dayEntries.length ? `, ${dayEntries.map((entry) => `${venues[entry.venue]?.name ?? "Venue"}, ${entry.request ? "booking request" : entry.id ? "calendar hold" : "booked"}`).join("; ")}` : ""}`}        
         className={`relative flex min-w-0 flex-col items-start gap-1 text-left focus-visible:z-10 focus-visible:-outline-page-2 ${compact ? "min-h-[62px] px-1 py-1 sm:min-h-[79px] sm:px-[7px] sm:py-[6px]" : "min-h-11 w-full p-3"} ${key === selected ? "bg-[#f4effa] ring-1 ring-inset ring-[#b39dd0]" : other || day.getDay() === 0 || day.getDay() === 6 ? "bg-[#f9f7f4] hover:bg-lilac" : "bg-paper hover:bg-lilac"}`}
       >
         <span
@@ -360,21 +346,20 @@ function BookingCalendar({
         >
           {dayEntries.map((entry) => (
             <span
-              key={entry.id ?? `${entry.venue}-${entry.time}`}
-              title={`${venues[entry.venue].name} · ${entry.time}`}
-              style={{ backgroundColor: venues[entry.venue].color }}
+              key={entry.id ?? `${entry.venue}-${entry.date}`}
+              title={`${venues[entry.venue]?.name ?? "Venue"} · ${entry.date}`}
+              style={{ backgroundColor: venues[entry.venue]?.color ?? "#00a74f" }}
               className={
                 compact
                   ? "flex size-2 items-center justify-between gap-1 rounded-full text-[10px] leading-[15px] sm:h-auto sm:w-full sm:rounded-sm sm:px-1 sm:py-[2px]"
                   : "flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1 text-sm"
               }
             >
-              <span className={`${compact ? "hidden lg:block" : ""} font-medium`}>
-                {venues[entry.venue].name}
+              <span className="font-medium truncate">
+                {venues[entry.venue]?.name ?? "Venue"}
               </span>
-              <span className={compact ? "hidden sm:inline lg:ml-auto" : ""}>{entry.time}</span>
             </span>
-          ))}
+            ))}
         </span>
       </button>
     );
@@ -457,7 +442,7 @@ function BookingCalendar({
             </span>
           ))}
         </div>
-        <p>Select a date to start a booking&nbsp; · &nbsp;Times shown in venue local time</p>
+        <p>Select a date to start a booking</p>
       </div>
       {view === "month" ? (
         <div className="overflow-hidden rounded-xl border border-line bg-line">
@@ -485,7 +470,7 @@ function BookingCalendar({
 }
 
 const steps = {
-  date: ["STEP 1 OF 3", "Choose a date", "Select the day you’d like to hold your event."],
+  date: ["STEP 1 OF 3", "Choose a date", "Select the day you'd like to hold your event."],
   venue: [
     "STEP 2 OF 3",
     "Choose a venue",
@@ -514,8 +499,13 @@ type Draft = {
   email: string;
   payment: (typeof payments)[number];
 };
-type Profile = { name: string; email: string };
-type Booking = Pick<Draft, "id" | "date" | "event" | "guests"> & { venue: number };
+type Profile = { 
+  name: string; 
+  email: string;
+  matricNo: string; 
+  society: string; 
+};
+type Booking = Pick<Draft, "id" | "date" | "event" > & { venue: number };
 const bookingStages = [
   "Sent Booking",
   "Pending Review",
@@ -562,6 +552,8 @@ function SignUp({
             const data = new FormData(event.currentTarget);
             onCreate({
               name: String(data.get("name")).trim(),
+              matricNo: String(data.get("matricNo")).trim(),
+              society: String(data.get("society")).trim(),
               email: String(data.get("email")).trim(),
             });
           }}
@@ -571,18 +563,42 @@ function SignUp({
             <input
               name="name"
               autoComplete="name"
+              placeholder="e.g. Ahsan bin Halim"
               required
               pattern={".*\\S.*"}
               maxLength={80}
               className={input}
             />
           </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-sm font-semibold">
+              Matric No
+              <input
+                name="matricNo" 
+                required 
+                maxLength={20} 
+                placeholder="e.g. 2515432" 
+                className={input}
+              />
+            </label>
+            <label className="grid gap-1.5 text-sm font-semibold">
+              Society / Club
+              <input
+                name="society" 
+                required 
+                maxLength={50} 
+                placeholder="e.g. CET Club / Nadi" 
+                className={input} 
+              />
+            </label>
+          </div>
           <label className="grid gap-1.5 text-sm font-semibold">
             Email
             <input
               name="email"
               type="email"
               autoComplete="email"
+              placeholder="e.g. ahsan@example.com"
               required
               maxLength={150}
               className={input}
@@ -629,8 +645,8 @@ function BookingStatus({
                   : "Create a temporary profile to track your booking requests here."}
               </p>
             </div>
-            <button type="button" className={outline} onClick={profile ? onBook : onSignUp}>
-              {profile ? "New booking" : "Sign up"}
+            <button type="button" className={primary} onClick={onBook}>
+              New booking
             </button>
           </div>
         ) : (
@@ -695,14 +711,33 @@ function BookingStatus({
   );
 }
 
+// Cookie Helper: Read profile from browser cookie 
+function getProfileCookie(): Profile | null { 
+  const match = document.cookie.match(/(?:^|; )kict_user_profile=([^;]*)/); 
+  if (!match) return null; 
+  try { 
+    return JSON.parse(decodeURIComponent(match[1])); 
+  } catch { 
+    return null; 
+  } 
+}
+// Cookie Helper: Save or delete profile cookie (valid for 7 days) 
+function setProfileCookie(profile: Profile | null) { 
+  if (!profile) { document.cookie = "kict_user_profile=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
+
+  } else { 
+    const value = encodeURIComponent(JSON.stringify(profile)); 
+    document.cookie = `kict_user_profile=${value}; max-age=${7 * 86400}; path=/; SameSite=Lax`; 
+  } 
+}
+
 export default function App() {
   const [month, setMonth] = useState(new Date(2026, 11, 1));
   const [selected, setSelected] = useState("2026-12-18");
-  const [section, setSection] = useState<"calendar" | "venues">("calendar");
   const [step, setStep] = useState<Step | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [holds, setHolds] = useState<Entry[]>([]);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(() => getProfileCookie());
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [signup, setSignup] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -714,7 +749,7 @@ export default function App() {
   const entries = [
     ...examples,
     ...holds.filter((hold) => !bookings.some((booking) => booking.id === hold.id)),
-    ...bookings.map((booking) => ({ ...booking, time: "Request", request: true })),
+    ...bookings.map((booking) => ({ ...booking, request: true })),
   ];
   const venue = draft?.venue != null ? venues[draft.venue] : null;
   const active = step !== null && !signup;
@@ -736,10 +771,6 @@ export default function App() {
     if (active) heading.current?.focus();
   }, [active, step]);
 
-  function navigate(next: "calendar" | "venues") {
-    setSection(next);
-    document.getElementById(next)?.scrollIntoView({ block: "start" });
-  }
   function start(initialStep: Step, date: string, index: number | null = null) {
     trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setDraft({
@@ -747,20 +778,20 @@ export default function App() {
       date,
       venue: index,
       event: "",
-      society: "",
-      matricNo: "",
-      phone: "+60 12 345 6789",
-      email: profile?.email ?? "alex@example.com",
+      society: profile?.society ?? "",
+      matricNo: profile?.matricNo ?? "",
+      phone: "",
+      email: profile?.email ?? "",
       payment: "QR payment",
     });
     if (initialStep !== "date") setSelected(date);
     setStep(initialStep);
   }
   function schedule(index: number) {
-    const times = examples
-      .filter((entry) => entry.venue === index && entry.date === draft?.date)
-      .map((entry) => entry.time);
-    return times.length ? `Booked at ${times.join(", ")}` : "No bookings shown";
+    const isBooked = entries.some( 
+      (entry) => entry.venue === index && entry.date === draft?.date 
+    ); 
+    return isBooked ? "Booked" : "No bookings shown";  
   }
   function update(patch: Partial<Draft>) {
     setDraft((value) => value && { ...value, ...patch });
@@ -785,9 +816,17 @@ export default function App() {
   function finishSignup(created?: Profile) {
     if (created) {
       setProfile(created);
+      setProfileCookie(created);
       if (resumeReview.current)
         setDraft((current) =>
-          current?.email === "alex@example.com" ? { ...current, email: created.email } : current,
+          current
+            ? {
+              ...current,
+              email: created.email,
+              society: created.society,
+              matricNo: created.matricNo,
+            } 
+            : current,
         );
     }
     setSignup(false);
@@ -800,7 +839,7 @@ export default function App() {
     resumeReview.current = false;
   }
   function confirmBooking() {
-    if (!draft || draft.venue === null) return;
+    if (!draft || draft.venue === null || !venue ) return;
     if (!profile) {
       openSignup(true);
       return;
@@ -824,17 +863,38 @@ export default function App() {
       <header
         className={`grid grid-cols-2 items-center border-b border-white/15 bg-ink py-[9px] text-[#faf7f2] ${gutter}`}
       >
-        <button
-          type="button"
-          className="flex min-h-11 w-fit items-center gap-2.5"
-          onClick={() => (signup ? finishSignup() : navigate("calendar"))}
-          aria-label="Venuebook calendar"
-        >
+        <div className="flex min-h-11 w-fit items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-[9px] bg-[#e0d4ff]">
             <Icon name="brand" />
           </span>
           <span className="text-[21px] font-bold leading-6 tracking-[-.8px]">venuebook</span>
-        </button>
+        </div> 
+
+        {profile ? (
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm font-medium text-[#c7bed1] sm:inline">
+              {profile.name} ({profile.society})
+            </span>
+            <button
+              type="button" 
+              className={`${outline} !border-[#443c50] !bg-[#2b2538] !text-white hover:!bg-[#393147]`}
+              onClick={() => 
+                setProfile(null);
+                setProfileCookie(null);
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <button
+            id="profile-action" 
+            type="button" 
+            className={primary} 
+            onClick={() => openSignup()}
+            Sign up 
+          </button>
+        )}
       </header>
       {signup && <SignUp onCreate={finishSignup} onBack={() => finishSignup()} />}
       <main hidden={signup}>
@@ -932,7 +992,7 @@ export default function App() {
                       index={index}
                       schedule={schedule(index)}
                       onClick={() => {
-                        update({ venue: index, guests: Math.min(draft.guests, item.capacity) });
+                        update({ venue: index });
                         setStep("details");
                       }}
                     />
@@ -943,9 +1003,6 @@ export default function App() {
                     <Icon name="back" />
                     Change date
                   </button>
-                  <p className="text-[12px] text-muted">
-                    Booking times are shown in venue local time.
-                  </p>
                 </div>
               </>
             )}
@@ -965,7 +1022,6 @@ export default function App() {
                     </p>
                     <div className="grid gap-1">
                       <p className="font-display text-[22px]">{venue.name}</p>
-                      <p className="text-[13px] text-muted">{venue.kind}</p>
                       <p className="text-[13px] text-muted">{venue.capacity} guests max</p>
                     </div>
                     <div>
@@ -997,16 +1053,20 @@ export default function App() {
                     <div className="grid gap-3 sm:grid-cols-2">
                       {(
                         [
-                          ["phone", "Phone number", "tel"],
-                          ["email", "Email", "email"],
+                          ["society", "Society / Club", "text", "e.g. CET Club / Nadi"], 
+                          ["matricNo", "Matric No", "text", "e.g. 2115432"], 
+                          ["phone", "Phone number", "tel", "e.g. +60 12 345 6789"], 
+                          ["email", "Email", "email", "e.g. student@live.iium.edu.my"],                        
                         ] as const
-                      ).map(([key, label, type]) => (
+                      ).map(([key, label, type, placeholder]) => (
                         <label key={key} className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
                           {label}
                           <input
                             type={type}
                             autoComplete={type}
+                            placeholder={placeholder}
                             required
+                            readOnly={Boolean(profile)}
                             value={draft[key]}
                             onChange={(event) => update({ [key]: event.target.value })}
                             className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-sand px-3 text-sm font-medium text-muted"
@@ -1080,7 +1140,6 @@ export default function App() {
                       className={outline}
                       onClick={() => {
                         close();
-                        navigate("calendar");
                       }}
                     >
                       Return to calendar
@@ -1091,9 +1150,7 @@ export default function App() {
                   </div>
                 </div>
                 <p role="status" className="text-sm text-muted">
-                  {exported
-                    ? "Open the downloaded .ics file to import the all-day hold. Confirm separately to track the request in this preview."
-                    : "Add to calendar downloads an all-day hold (.ics). Confirming adds a demo request to Booking status. Neither reserves a venue or processes a payment."}
+                  Confirming submits your booking request to ICTSS for review.
                 </p>
               </>
             )}
