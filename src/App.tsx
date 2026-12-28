@@ -159,18 +159,27 @@ function VenueCard({
   index,
   onClick,
   schedule,
+  disabled,
 }: {
   index: number;
   onClick: () => void;
   schedule?: string;
+  disabled? : boolean;
 }) {
   const venue = venues[index];
   const light = schedule !== undefined;
+  const isBooked = disabled || schedule === "Booked";
   return (
     <button
       type="button"
+      disabled={isBooked}
       onClick={onClick}
-      className={`min-w-0 overflow-hidden rounded-xl border text-left ${light ? "border-line bg-sand hover:bg-lilac" : "border-[#443c50] bg-[#2b2538] hover:bg-[#393147]"}`}
+      className={`min-w-0 overflow-hidden rounded-xl border text-left transition-all ${ 
+        isBooked ? 
+        "border-line bg-sand/60 opacity-50 cursor-not-allowed" // 👈 ⚡ Disabled styling 
+        : light ? "border-line bg-sand hover:bg-lilac" 
+        : "border-[#443c50] bg-[#2b2538] hover:bg-[#393147]"
+      }`}
     >
       <VenuePhoto index={index} light={light} />
       <div className={`flex flex-col px-[13px] py-[11px] ${light ? "gap-1" : "gap-2"}`}>
@@ -188,7 +197,9 @@ function VenueCard({
             {light ? ` · ${venue.capacity} guests` : ""}
           </span>
           {light ? (
-            <span className="font-semibold text-plum">{schedule}</span>
+            <span className={`font-semibold ${isBooked ? "text-red-500" : "text-plum"}`}>
+              {schedule}
+            </span>
           ) : (
             <span className="flex items-center gap-1">
               <Icon name="people" />
@@ -898,7 +909,7 @@ export default function App() {
       event: "",
       society: profile?.society ?? "",
       matricNo: profile?.matricNo ?? "",
-      phone: "",
+      phone: profile?.phone ?? "",
       email: profile?.email ?? "",
       payment: "QR payment",
     });
@@ -923,6 +934,8 @@ export default function App() {
     setSelected(draft.date);
     setMonth(asDate(draft.date));
     setStep(venue ? "details" : "venue");
+    const isBooked = venue !== null && entries.some((entry) => entry.venue === draft.venue && entry.date === draft.date);
+    setStep(venue && !isBooked ? "details" : "venue");
   }
 
   function openSignup(fromReview = false) {
@@ -943,6 +956,7 @@ export default function App() {
               email: created.email,
               society: created.society,
               matricNo: created.matricNo,
+              phone: created.phone
             } 
             : current,
         );
@@ -1112,17 +1126,22 @@ export default function App() {
                   {formatDate(asDate(draft.date))}
                 </p>
                 <div className="grid gap-x-3.5 gap-y-[18px] sm:grid-cols-2">
-                  {venues.map((item, index) => (
-                    <VenueCard
-                      key={item.name}
-                      index={index}
-                      schedule={schedule(index)}
-                      onClick={() => {
-                        update({ venue: index });
-                        setStep("details");
-                      }}
-                    />
-                  ))}
+                  {venues.map((item, index) => {
+                    const isBooked = schedule(index) === "Booked";
+                    return (
+                      <VenueCard
+                        key={item.name}
+                        index={index}
+                        schedule={schedule(index)}
+                        disabled={isBooked}
+                        onClick={() => {
+                          if (isBooked) return;
+                          update({ venue: index });
+                          setStep("details");
+                        }}
+                      />
+                    );
+                  })}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <button type="button" className={outline} onClick={close}>
@@ -1184,7 +1203,11 @@ export default function App() {
                           ["phone", "Phone number", "tel", "e.g. +60 12 345 6789"], 
                           ["email", "Email", "email", "e.g. student@live.iium.edu.my"],                        
                         ] as const
-                      ).map(([key, label, type, placeholder]) => (
+                      ).map(([key, label, type, placeholder]) => {
+                        const isLocked = Boolean(profile && profile[key as keyof Profile]);
+
+                        {label}
+                        return (                        
                         <label key={key} className="grid min-w-0 gap-1.5 text-[13px] font-semibold">
                           {label}
                           <input
@@ -1192,13 +1215,18 @@ export default function App() {
                             autoComplete={type}
                             placeholder={placeholder}
                             required
-                            readOnly={Boolean(profile)}
+                            readOnly={(isLocked)}
                             value={draft[key]}
                             onChange={(event) => update({ [key]: event.target.value })}
-                            className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-sand px-3 text-sm font-medium text-muted"
+                            className={`min-h-11 w-full min-w-0 rounded-lg border border-line bg-sand px-3 text-sm font-medium ${ 
+                              isLocked 
+                                ? "bg-sand/70 text-muted cursor-not-allowed select-none" 
+                                : "bg-sand text-ink"
+                            }`}
                           />
                         </label>
-                      ))}
+)
+                      })}
                     </div>
                     <p className="text-sm text-muted">
                       {profile
